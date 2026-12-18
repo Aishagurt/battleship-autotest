@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["e2e: plays a real game on the website, needs a browser and a live rival"]
+log_cli = true
+log_cli_level = "INFO"
