@@ -41,6 +41,11 @@ class ProbabilityStrategy:
         shot = self._hunt(field, afloat)
         if shot:
             return shot
+        elif field.wounded:
+            target = max(field.wounded, key=len)
+            shot = self._finish(field, afloat, target)
+            if shot:
+                return shot
 
         options = sorted(field.unknown - field.blocked) or sorted(field.unknown)
         if not options:
@@ -64,3 +69,13 @@ class ProbabilityStrategy:
         cell = self._rng.choice(candidates)
         return Shot(cell, mode, min(chances[cell], 1.0))
 
+    def _finish(self, field, afloat, target):
+        votes: Counter[Cell] = Counter()
+        total = 0
+        for length, count in Counter(afloat).items():
+            for placement in placements(length):
+                if field.goes_through(placement, target):
+                    total += count
+                    for cell in placement.cells - field.hits:
+                        votes[cell] += count
+        return self._pick({cell: votes[cell] / total for cell in votes}, "target")

@@ -25,3 +25,11 @@ class Field:
         if placement.cells & self.blocked or placement.area & self.hits:
             return False
         return True
+
+    def goes_through(self, placement, target):
+        return (
+            target <= placement.cells
+            and placement.cells.isdisjoint(self.blocked)
+            and placement.area & self.hits <= placement.cells
+            and not placement.cells <= self.hits
+        )
