@@ -1,7 +1,6 @@
 from contextlib import suppress
 
 from selenium.common.exceptions import (
-    StaleElementReferenceException,
     TimeoutException,
 )
 from selenium.webdriver.common.by import By
