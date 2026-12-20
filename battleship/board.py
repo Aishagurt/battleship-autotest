@@ -1,5 +1,5 @@
 from collections import namedtuple
-from enum import Eёёnum, Enum
+from enum import Enum
 from functools import cache
 
 SIZE = 10
