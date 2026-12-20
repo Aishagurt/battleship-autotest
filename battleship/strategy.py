@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -38,14 +38,15 @@ class ProbabilityStrategy:
         field = Field(board)
         afloat = ships_afloat(board, fleet)
 
-        shot = self._hunt(field, afloat)
-        if shot:
-            return shot
-        elif field.wounded:
+        if field.wounded:
             target = max(field.wounded, key=len)
             shot = self._finish(field, afloat, target)
             if shot:
                 return shot
+
+        shot = self._hunt(field, afloat)
+        if shot:
+            return shot
 
         options = sorted(field.unknown - field.blocked) or sorted(field.unknown)
         if not options:
@@ -53,7 +54,7 @@ class ProbabilityStrategy:
         return Shot(self._rng.choice(options), "fallback", 0.0)
 
     def _hunt(self, field, afloat):
-        chances = {}
+        chances = defaultdict(float)
         for length, count in Counter(afloat).items():
             fitting = [p for p in placements(length) if field.is_free(p)]
             for placement in fitting:
