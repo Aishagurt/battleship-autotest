@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import random
 from battleship.board import FLEET, SIZE, Board, Cell, CellState, placements
+from typing import Protocol
+from battleship.strategy import Shot
+
 
 def random_layout(fleet, rng):
     for _ in range(100):
@@ -53,3 +56,13 @@ class SimulatedGame:
             return CellState.SUNK
         self._rows[cell.row][cell.col] = CellState.HIT
         return CellState.HIT
+
+class Strategy(Protocol):
+    def next_shot(self, board: Board, fleet): ...
+
+def play(strategy, rng, fleet=FLEET):
+    game = SimulatedGame(fleet, rng)
+    while not game.is_over:
+        shot = strategy.next_shot(game.board, fleet)
+        game.shoot(shot.cell)
+    return game.shots
