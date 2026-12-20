@@ -1,21 +1,19 @@
-from __future__ import annotations
-
-from collections.abc import Iterable
-from dataclasses import dataclass
-from enum import Enum
+from collections import namedtuple
+from enum import Eёёnum, Enum
 from functools import cache
-from typing import NamedTuple
 
 SIZE = 10
 COLUMNS = "ABCDEFGHIJ"
 FLEET = (4, 3, 3, 2, 2, 2, 1, 1, 1, 1)
 
+SIDES = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+DIAGONALS = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
 
-class Cell(NamedTuple):
-    row: int
-    col: int
+Placement = namedtuple("Placement", ["cells", "area"])
 
-    def __str__(self) -> str:
+
+class Cell(namedtuple("Cell", ["row", "col"])):
+    def __str__(self):
         return f"{COLUMNS[self.col]}{self.row + 1}"
 
 
@@ -26,59 +24,62 @@ class CellState(Enum):
     SUNK = "#"
 
 
-def on_board(cell: Cell):
+def on_board(cell):
     return 0 <= cell.row < SIZE and 0 <= cell.col < SIZE
 
 
-def neighbors(cell: Cell, diagonal: bool = True):
-    steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-    if diagonal:
-        steps += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-    around = (Cell(cell.row + dr, cell.col + dc) for dr, dc in steps)
-    return [c for c in around if on_board(c)]
+def shifted(cell, steps):
+    cells = [Cell(cell.row + dr, cell.col + dc) for dr, dc in steps]
+    return [c for c in cells if on_board(c)]
 
 
-def diagonal_neighbors(cell: Cell):
-    around = (Cell(cell.row + dr, cell.col + dc) for dr in (-1, 1) for dc in (-1, 1))
-    return [c for c in around if on_board(c)]
+def neighbors(cell, diagonal=True):
+    return shifted(cell, SIDES + DIAGONALS if diagonal else SIDES)
 
 
-@dataclass(frozen=True)
-class Placement:
-    cells: Iterable[Cell]
-    area: Iterable[Cell]  # все клетки вокруг корабля
+def diagonal_neighbors(cell):
+    return shifted(cell, DIAGONALS)
+
+
+def with_frame(cells):
+    area = set(cells)
+    for cell in cells:
+        area.update(neighbors(cell))
+    return frozenset(area)
 
 
 @cache
 def placements(length):
-    ships = set()
+    directions = [(0, 1)] if length == 1 else [(0, 1), (1, 0)]
+    result = []
     for row in range(SIZE):
         for col in range(SIZE):
-            for d_row, d_col in ((0, 1), (1, 0)):
-                ship = frozenset(Cell(row + d_row * i, col + d_col * i) for i in range(length))
-                if all(on_board(cell) for cell in ship):
-                    ships.add(ship)
-    return tuple(Placement(ship, ship.union(*(neighbors(cell) for cell in ship))) for ship in sorted(ships, key=sorted))
+            for dr, dc in directions:
+                cells = frozenset(Cell(row + dr * i, col + dc * i) for i in range(length))
+                if all(on_board(cell) for cell in cells):
+                    result.append(Placement(cells, with_frame(cells)))
+    return tuple(result)
 
 
 def split_into_ships(cells):
     left = set(cells)
     ships = []
     while left:
-        ship = {left.pop()}
-        queue = list(ship)
+        ship = set()
+        queue = [left.pop()]
         while queue:
-            for near in neighbors(queue.pop(), diagonal=False):
+            cell = queue.pop()
+            ship.add(cell)
+            for near in neighbors(cell, diagonal=False):
                 if near in left:
                     left.remove(near)
-                    ship.add(near)
                     queue.append(near)
         ships.append(ship)
     return ships
 
 
 class Board:
-    def __init__(self, rows: list[list[CellState]]) -> None:
+    def __init__(self, rows):
         if len(rows) != SIZE or any(len(row) != SIZE for row in rows):
             raise ValueError(f"Board must be {SIZE}x{SIZE}")
         self._rows = rows
@@ -92,13 +93,18 @@ class Board:
         rows = [line.split() for line in text.strip().splitlines()]
         return cls([[CellState(symbol) for symbol in row] for row in rows])
 
-    def __getitem__(self, cell: Cell) -> CellState:
+    def __getitem__(self, cell):
         return self._rows[cell.row][cell.col]
 
-    def cells(self, state: CellState):
-        return {Cell(r, c) for r, row in enumerate(self._rows) for c, value in enumerate(row) if value is state}
+    def cells(self, state):
+        result = set()
+        for r, row in enumerate(self._rows):
+            for c, value in enumerate(row):
+                if value is state:
+                    result.add(Cell(r, c))
+        return result
 
-    def __str__(self) -> str:
+    def __str__(self):
         lines = ["   " + " ".join(COLUMNS)]
         for number, row in enumerate(self._rows, start=1):
             lines.append(f"{number:>2} " + " ".join(state.value for state in row))
