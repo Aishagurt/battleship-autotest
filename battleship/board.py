@@ -45,8 +45,8 @@ def diagonal_neighbors(cell: Cell):
 
 @dataclass(frozen=True)
 class Placement:
-    cells: FrozenSet[Cell]
-    area: FrozenSet[Cell]  # все клетки вокруг корабля
+    cells: Iterable[Cell]
+    area: Iterable[Cell]  # все клетки вокруг корабля
 
 
 @cache
