@@ -4,8 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from battleship.config import Settings
-from battleship.driver import create_driver
+from framework.config import Settings
+from framework.driver import create_driver
 
 
 @pytest.fixture(scope="session")

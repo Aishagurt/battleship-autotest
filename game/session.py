@@ -3,9 +3,9 @@ import time
 from collections import namedtuple
 from enum import Enum
 
-from battleship.board import FLEET, CellState, split_into_ships
-from battleship.pages.game_page import Status
-from battleship.strategy import ProbabilityStrategy
+from game.board import FLEET, CellState, split_into_ships
+from pages.game_page import Status
+from game.strategy import ProbabilityStrategy
 
 log = logging.getLogger(__name__)
 
@@ -79,8 +79,6 @@ class GameSession:
             ships_sunk=len(split_into_ships(sunk)),
             seconds=time.monotonic() - started,
         )
-        log.info("Rival's field at the end:\n%s", board)
-        log.info("%s", result)
         return result
 
     def _prepare(self):

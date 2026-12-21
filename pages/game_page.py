@@ -9,7 +9,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from battleship.board import Board, Cell, CellState, split_into_ships
+from game.board import Board, Cell, CellState, split_into_ships
 
 TIMEOUT = 30
 Locator = tuple[str, str]

@@ -1,7 +1,7 @@
 from selenium import webdriver
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from battleship.config import Settings
+from framework.config import Settings
 
 WIDTH, HEIGHT = 1400, 1000
 

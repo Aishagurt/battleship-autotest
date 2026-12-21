@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import random
-from battleship.board import FLEET, SIZE, Board, Cell, CellState, placements
+from game.board import FLEET, SIZE, Board, Cell, CellState, placements
 from typing import Protocol
-from battleship.strategy import Shot
 
 
 def random_layout(fleet, rng):

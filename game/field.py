@@ -1,4 +1,4 @@
-from battleship.board import (
+from game.board import (
     Board,
     CellState,
     Placement,

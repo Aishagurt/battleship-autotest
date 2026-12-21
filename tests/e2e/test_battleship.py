@@ -1,7 +1,7 @@
 import pytest
 
-from battleship.game import GameSession
-from battleship.pages.game_page import GamePage
+from game.session import GameSession
+from pages.game_page import GamePage
 
 
 @pytest.mark.e2e

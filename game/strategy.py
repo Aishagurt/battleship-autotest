@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import logging
 import random
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from battleship.board import (
+from game.board import (
     Board,
     Cell,
     CellState,
     placements,
     split_into_ships,
 )
-from battleship.field import Field
+from game.field import Field
 
 
 @dataclass(frozen=True)
